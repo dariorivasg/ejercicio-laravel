@@ -113,3 +113,20 @@ Route::get('/nivel2/pisos/filtro/{valor}', function ($valor) {
 
     return response()->json($pisos);
 });
+
+// Ejercicio 6a: count, avg, max y min del precio
+Route::get('/nivel2/stats', function () {
+    return response()->json([
+        'count' => DB::table('pisos')->count(),
+        'avg' => DB::table('pisos')->avg('precio'),
+        'max' => DB::table('pisos')->max('precio'),
+        'min' => DB::table('pisos')->min('precio'),
+    ]);
+});
+
+// Ejercicio 6b: buscar texto en la direccion con LIKE
+Route::get('/nivel2/pisos/buscar/{texto}', function ($texto) {
+    $pisos = DB::table('pisos')->where('direccion', 'like', '%' . $texto . '%')->get();
+
+    return response()->json($pisos);
+});
