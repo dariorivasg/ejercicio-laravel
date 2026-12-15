@@ -37,3 +37,17 @@ Route::get('/nivel1/pisos/filtro/{valor}', function ($valor) {
 
     return response()->json($pisos);
 });
+
+// Ejercicio 3a: pisos con precio menor o igual al indicado, de menor a mayor precio
+Route::get('/nivel1/pisos/baratos/{precio}', function ($precio) {
+    $pisos = DB::select('SELECT * FROM pisos WHERE precio <= ? ORDER BY precio ASC', [$precio]);
+
+    return response()->json($pisos);
+})->whereNumber('precio');
+
+// Ejercicio 3b: total de pisos y precio medio
+Route::get('/nivel1/pisos/stats', function () {
+    $stats = DB::select('SELECT COUNT(*) AS total, AVG(precio) AS precio_medio FROM pisos');
+
+    return response()->json($stats[0]);
+});
