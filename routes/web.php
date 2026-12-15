@@ -130,3 +130,35 @@ Route::get('/nivel2/pisos/buscar/{texto}', function ($texto) {
 
     return response()->json($pisos);
 });
+
+// Ejercicio 7a: insertar un piso nuevo
+Route::get('/nivel2/pisos/insertar', function () {
+    $id = DB::table('pisos')->insertGetId([
+        'direccion' => 'Calle San Miguel 18, 2ºB, Zaragoza',
+        'metros' => 70,
+        'habitaciones' => 2,
+        'precio' => 125000.00,
+        'amueblado' => false,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return response()->json(['mensaje' => 'Piso insertado', 'id' => $id]);
+});
+
+// Ejercicio 7b: modificar el precio de un piso
+Route::get('/nivel2/pisos/actualizar/{id}/{valor}', function ($id, $valor) {
+    $filas = DB::table('pisos')->where('id', $id)->update([
+        'precio' => $valor,
+        'updated_at' => now(),
+    ]);
+
+    return response()->json(['mensaje' => 'Precio actualizado', 'filas_afectadas' => $filas]);
+})->whereNumber(['id', 'valor']);
+
+// Ejercicio 7c: eliminar un piso por id
+Route::get('/nivel2/pisos/eliminar/{id}', function ($id) {
+    $filas = DB::table('pisos')->where('id', $id)->delete();
+
+    return response()->json(['mensaje' => 'Piso eliminado', 'filas_afectadas' => $filas]);
+})->whereNumber('id');
