@@ -51,3 +51,34 @@ Route::get('/nivel1/pisos/stats', function () {
 
     return response()->json($stats[0]);
 });
+
+// Ejercicio 4a: insertar un piso nuevo
+Route::get('/nivel1/pisos/insertar', function () {
+    $ahora = now();
+
+    DB::insert(
+        'INSERT INTO pisos (direccion, metros, habitaciones, precio, amueblado, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ['Calle Alfonso I 30, 4ºA, Zaragoza', 90, 3, 198000.00, 1, $ahora, $ahora]
+    );
+
+    $id = DB::getPdo()->lastInsertId();
+
+    return response()->json(['mensaje' => 'Piso insertado', 'id' => (int) $id]);
+});
+
+// Ejercicio 4b: modificar el precio de un piso
+Route::get('/nivel1/pisos/actualizar/{id}/{valor}', function ($id, $valor) {
+    $filas = DB::update(
+        'UPDATE pisos SET precio = ?, updated_at = ? WHERE id = ?',
+        [$valor, now(), $id]
+    );
+
+    return response()->json(['mensaje' => 'Precio actualizado', 'filas_afectadas' => $filas]);
+})->whereNumber(['id', 'valor']);
+
+// Ejercicio 4c: eliminar un piso por id
+Route::get('/nivel1/pisos/eliminar/{id}', function ($id) {
+    $filas = DB::delete('DELETE FROM pisos WHERE id = ?', [$id]);
+
+    return response()->json(['mensaje' => 'Piso eliminado', 'filas_afectadas' => $filas]);
+})->whereNumber('id');
