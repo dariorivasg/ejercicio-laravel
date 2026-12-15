@@ -197,3 +197,44 @@ Route::get('/nivel3/pisos/filtro/{valor}', function ($valor) {
 
     return response()->json($pisos);
 });
+
+// Ejercicio 9d: insertar un piso nuevo con create()
+Route::get('/nivel3/pisos/insertar', function () {
+    $piso = Piso::create([
+        'direccion' => 'Calle Coso 52, 6ºC, Zaragoza',
+        'metros' => 85,
+        'habitaciones' => 3,
+        'precio' => 172500.00,
+        'amueblado' => true,
+    ]);
+
+    return response()->json(['mensaje' => 'Piso insertado', 'piso' => $piso], 201);
+});
+
+// Ejercicio 9e: buscar con find(), modificar atributos y guardar con save()
+Route::get('/nivel3/pisos/actualizar/{id}', function ($id) {
+    $piso = Piso::find($id);
+
+    if (! $piso) {
+        return response()->json(['error' => 'Piso no encontrado'], 404);
+    }
+
+    $piso->precio = round($piso->precio * 1.05, 2);
+    $piso->amueblado = true;
+    $piso->save();
+
+    return response()->json(['mensaje' => 'Piso actualizado (precio +5% y amueblado)', 'piso' => $piso]);
+})->whereNumber('id');
+
+// Ejercicio 9f: buscar con find() y borrar con delete()
+Route::get('/nivel3/pisos/eliminar/{id}', function ($id) {
+    $piso = Piso::find($id);
+
+    if (! $piso) {
+        return response()->json(['error' => 'Piso no encontrado'], 404);
+    }
+
+    $piso->delete();
+
+    return response()->json(['mensaje' => 'Piso eliminado', 'id' => (int) $id]);
+})->whereNumber('id');
