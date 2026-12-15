@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Piso;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -162,3 +163,37 @@ Route::get('/nivel2/pisos/eliminar/{id}', function ($id) {
 
     return response()->json(['mensaje' => 'Piso eliminado', 'filas_afectadas' => $filas]);
 })->whereNumber('id');
+
+/*
+|--------------------------------------------------------------------------
+| Nivel 3: Eloquent ORM (modelo Piso)
+|--------------------------------------------------------------------------
+*/
+
+// Ejercicio 9a: todos los registros
+Route::get('/nivel3/pisos', function () {
+    return response()->json(Piso::all());
+});
+
+// Ejercicio 9b: un registro por id con find(); devuelve null si no existe
+Route::get('/nivel3/pisos/{id}', function ($id) {
+    $piso = Piso::find($id);
+
+    if (! $piso) {
+        return response()->json(['error' => 'Piso no encontrado'], 404);
+    }
+
+    return response()->json($piso);
+})->whereNumber('id');
+
+// Ejercicio 9b: lo mismo con findOrFail(); lanza una excepcion 404 si no existe
+Route::get('/nivel3/pisos/{id}/estricto', function ($id) {
+    return response()->json(Piso::findOrFail($id));
+})->whereNumber('id');
+
+// Ejercicio 9c: filtrar por un campo de texto (direccion)
+Route::get('/nivel3/pisos/filtro/{valor}', function ($valor) {
+    $pisos = Piso::where('direccion', 'like', '%' . $valor . '%')->get();
+
+    return response()->json($pisos);
+});
