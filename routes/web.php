@@ -82,3 +82,34 @@ Route::get('/nivel1/pisos/eliminar/{id}', function ($id) {
 
     return response()->json(['mensaje' => 'Piso eliminado', 'filas_afectadas' => $filas]);
 })->whereNumber('id');
+
+/*
+|--------------------------------------------------------------------------
+| Nivel 2: Query Builder (DB::table)
+|--------------------------------------------------------------------------
+*/
+
+// Ejercicio 5a: todos los registros
+Route::get('/nivel2/pisos', function () {
+    $pisos = DB::table('pisos')->get();
+
+    return response()->json($pisos);
+});
+
+// Ejercicio 5b: un registro por id
+Route::get('/nivel2/pisos/{id}', function ($id) {
+    $piso = DB::table('pisos')->where('id', $id)->first();
+
+    if (! $piso) {
+        return response()->json(['error' => 'Piso no encontrado'], 404);
+    }
+
+    return response()->json($piso);
+})->whereNumber('id');
+
+// Ejercicio 5c: filtrar por un campo de texto (direccion)
+Route::get('/nivel2/pisos/filtro/{valor}', function ($valor) {
+    $pisos = DB::table('pisos')->where('direccion', 'like', '%' . $valor . '%')->get();
+
+    return response()->json($pisos);
+});
